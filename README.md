@@ -1,19 +1,50 @@
 # Checkmk extension devcontainer template
 
-## Description
+VS Code Devcontainer zum Entwickeln von Checkmk-Erweiterungen, ursprünglich auf Basis der Vorlage von [Marius Rieder](https://github.com/jiuka/).
+Benötigt [VS Code](https://code.visualstudio.com/) mit der Erweiterung [Dev Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers).
 
-This is a template to develop Checkmk Extensions derived from the original made by [Marius Rieder](https://github.com/jiuka/)
+Die Plugins selbst liegen nicht in diesem Repository, sondern in einem gemeinsamen Plugin-Repository.
 
-## Development
+## Ordner
 
-For the best development experience use [VSCode](https://code.visualstudio.com/) with the [Remote Containers](https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.remote-containers) extension. This maps your workspace into a checkmk docker container giving you access to the python environment and libraries the installed extension has.
+| Ordner | Ziel in der Site | Inhalt |
+|---|---|---|
+| `plugins/` | `local/lib/python3/cmk_addons/plugins` | eigene Plugins |
+| `local_changes/` | `local/lib/python3/cmk/plugins` | Plugins, die mitgelieferte überschreiben |
+| `nagios_plugins/` | `local/lib/nagios/plugins` | klassische Nagios-Plugins |
+| `~/DevContainer/temp` (Host) | `local_temp` | Agentenausgaben zum Testen |
+| `~/.claude` (Host) | `.claude` | Claude Code mit Skills |
 
-## Directories
+`plugins/`, `local_changes/` und `nagios_plugins/` werden beim Start automatisch angelegt und von Git ignoriert.
 
-The following directories in this repo are getting mapped into the Checkmk site.
+## Plugins auschecken
 
-* `agents`, `checkman`, `checks`, `doc`, `inventory`, `notifications`, `web` are mapped into `local/share/check_mk/`
-* `agent_based` is mapped to `local/lib/check_mk/base/plugins/agent_based`
-* `nagios_plugins` is mapped to `local/lib/nagios/plugins`
-* `bakery` is mapped to `local/lib/check_mk/base/cee/plugins/bakery`
-* `temp` is mapped to `local/tmp` for storing precreated agent output
+`plugins/` und `local_changes/` sind jeweils ein Klon des Plugin-Repositorys, in dem nur die gerade benötigten Plugins ausgecheckt sind:
+
+```bash
+git clone --no-checkout <repo-url> plugins
+cd plugins
+git sparse-checkout set --no-cone '/<plugin>/*/'
+git checkout <branch>
+```
+
+Das Muster holt nur die Unterordner. MKP, Readme und Manifest bleiben im Repository.
+Liegen Python-Dateien direkt im Plugin-Ordner, kommen `'/<plugin>/*.py'` und `'/<plugin>/py.typed'` dazu.
+
+* Weiteres Plugin dazuholen: `git sparse-checkout add '/<plugin>/*/'`
+* Plugin wechseln: erst committen, dann `git sparse-checkout set --no-cone '/<anderes>/*/'` und `omd restart`
+* Im Plugin-Repository muss `__pycache__/` in der `.gitignore` stehen.
+
+## MKP bauen
+
+Änderungen committen, dann in VS Code die Aufgabe **Build MKP** starten oder im Terminal:
+
+```bash
+cd plugins
+../.devcontainer/build-mkp.sh <plugin> <version>
+git commit -m "<plugin> <version>" && git push
+```
+
+Das Skript erstellt Manifest und MKP und ersetzt beide im Plugin-Repository. Der Commit bleibt Handarbeit.
+
+**Achtung:** `mkp disable` löscht die Quelldateien im eingebundenen Ordner. Zum Abmelden eines Pakets `mkp release` verwenden.

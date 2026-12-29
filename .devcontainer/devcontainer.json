@@ -34,7 +34,7 @@
             "python.defaultInterpreterPath": "/omd/sites/cmk/bin/python3"
         }
     },
-
+    "initializeCommand": "mkdir -p plugins local_changes nagios_plugins",
     // Mount complete volume for site directories
     "mounts": [
         { "source": "${localEnv:HOME}/.claude", "target": "/omd/sites/cmk/.claude", "type": "bind"},

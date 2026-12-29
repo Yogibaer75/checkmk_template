@@ -4,9 +4,11 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "Install",
+            "label": "Build MKP",
             "type": "shell",
-            "command": ".devcontainer/build.sh",
+            "command": "${workspaceFolder}/.devcontainer/build-mkp.sh",
+            "args": ["${input:plugin}", "${input:version}"],
+            "options": { "cwd": "${workspaceFolder}/${input:clone}" },
             "problemMatcher": [],
             "group": {
                 "kind": "build",
@@ -30,6 +32,25 @@
             "type": "shell",
             "command": "omd stop",
             "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "clone",
+            "type": "pickString",
+            "description": "Klon, in dem das Plugin liegt",
+            "options": ["plugins", "local_changes"],
+            "default": "plugins"
+        },
+        {
+            "id": "plugin",
+            "type": "promptString",
+            "description": "Name des Plugins (Ordnername)"
+        },
+        {
+            "id": "version",
+            "type": "promptString",
+            "description": "Neue Version, z. B. 1.2.0"
         }
     ]
 }
