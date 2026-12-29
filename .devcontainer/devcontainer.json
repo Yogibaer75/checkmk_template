@@ -4,15 +4,26 @@
     "name": "Checkmk",
     "build": {
         "dockerfile": "Dockerfile",
-        "args": { "VARIANT": "master-daily" }
+        "args": { "VARIANT": "3.0-daily" }
     },
-
+    "features": {
+        "ghcr.io/devcontainers/features/node:1": {
+            "version": "lts",
+            "pnpmVersion": "none"
+        },
+        "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+    },
+    "overrideFeatureInstallOrder": [
+        "ghcr.io/devcontainers/features/node",
+        "ghcr.io/anthropics/devcontainer-features/claude-code"
+    ],
     "customizations": {
         "vscode": {
             // Add the IDs of extensions you want installed when the container is created.
             "extensions": [
                 "ms-python.python",
                 "ms-python.vscode-pylance",
+                "ms-python.vscode-python-envs",
                 "ms-python.mypy-type-checker",
                 "charliermarsh.ruff",
                 "littlefoxteam.vscode-python-test-adapter",
@@ -26,8 +37,9 @@
 
     // Mount complete volume for site directories
     "mounts": [
+        { "source": "${localEnv:HOME}/.claude", "target": "/omd/sites/cmk/.claude", "type": "bind"},
+        { "source": "${localEnv:HOME}/DevContainer/temp", "target": "/opt/omd/sites/cmk/local_temp", "type": "bind" },
         { "source": "${localWorkspaceFolder}/plugins", "target": "/opt/omd/sites/cmk/local/lib/python3/cmk_addons/plugins", "type": "bind" },
-        { "source": "${localWorkspaceFolder}/temp", "target": "/opt/omd/sites/cmk/local_tmp", "type": "bind"},
         { "source": "${localWorkspaceFolder}/nagios_plugins", "target": "/opt/omd/sites/cmk/local/lib/nagios/plugins", "type": "bind"},
         { "source": "${localWorkspaceFolder}/local_changes", "target": "/opt/omd/sites/cmk/local/lib/python3/cmk/plugins", "type": "bind" }
     ],
@@ -47,6 +59,7 @@
         "OMD_ROOT": "/omd/sites/cmk",
         "OMD_SITE": "cmk",
         "CMK_SITE_ID": "cmk",
-        "WORKSPACE": "${containerWorkspaceFolder}"
+        "WORKSPACE": "${containerWorkspaceFolder}",
+        "CLAUDE_CONFIG_DIR": "/omd/sites/cmk/.claude"
     }
 }
