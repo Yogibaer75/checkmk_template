@@ -3,8 +3,15 @@ FROM checkmk/check-mk-cloud:${VARIANT}
 
 RUN /docker-entrypoint.sh /bin/true
 
-RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
-    && apt-get -y install --no-install-recommends nodejs gcc sudo
+RUN apt-get -o Acquire::ForceIPv4=true update && export DEBIAN_FRONTEND=noninteractive \
+    && apt-get -o Acquire::ForceIPv4=true -y install --no-install-recommends gcc wget apt-transport-https software-properties-common
+RUN wget -q https://packages.microsoft.com/config/ubuntu/22.04/packages-microsoft-prod.deb && \
+    dpkg -i packages-microsoft-prod.deb && \
+    rm packages-microsoft-prod.deb
+RUN apt-get -o Acquire::ForceIPv4=true update && \
+  apt-get -o Acquire::ForceIPv4=true install --no-install-recommends -y powershell \
+  && apt-get autoremove -y --purge \
+  && rm -rf /var/lib/apt/lists/*
 
 ADD requirements.txt /tmp/requirements.txt
 USER cmk
